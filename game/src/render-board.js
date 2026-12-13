@@ -10,29 +10,19 @@ function hash(x, y, salt = 0) {
   return ((n * 1274126177) >>> 0) / 4294967296;
 }
 
-// Painted terrain textures (game/assets/terrain-*.png), tiled as patterns.
+// Painted terrain textures (game/assets/terrain-*.png). Each is one whole
+// field painting stretched across the board — never tiled — so the ground
+// reads as a single meadow / snowfield / ash waste, and the river is one
+// continuous strip of water clipped to its banks.
 const terrainImages = {};
 for (const name of ['grass', 'snow', 'ash', 'water']) {
   const img = new Image();
   img.src = `assets/terrain-${name}.png`;
   terrainImages[name] = img;
 }
-const patternCache = new Map();
-function terrainPattern(ctx, name) {
+function terrainImage(name) {
   const img = terrainImages[name];
-  if (!img.complete || !img.naturalWidth) return null;
-  if (!patternCache.has(name)) patternCache.set(name, ctx.createPattern(img, 'repeat'));
-  return patternCache.get(name);
-}
-function fillPattern(ctx, name, x, y) {
-  const pattern = terrainPattern(ctx, name);
-  if (!pattern) return false;
-  ctx.save();
-  ctx.translate(x * TILE, y * TILE);
-  ctx.fillStyle = pattern;
-  ctx.fillRect(0, 0, TILE, TILE);
-  ctx.restore();
-  return true;
+  return img.complete && img.naturalWidth ? img : null;
 }
 
 function tileRect(ctx, x, y, inset = 0) {
@@ -79,22 +69,24 @@ function drawTerrainTile(ctx, game, x, y) {
   if (t === 'a') base = '#86644c';
   if (t === 'r' || t === 'i') base = t === 'r' ? theme.water : '#a8d4e6';
   if (t === 'l') base = '#c94f1e';
-  ctx.fillStyle = base;
-  tileRect(ctx, x, y);
-  // Painted texture over the flat base where one fits the terrain.
+  // Ground tiles sit on the whole-field painting drawn under the board;
+  // only paint a flat base while that texture is still loading.
   const chapter = game.campaign.chapter;
-  if (t === '.' || t === 'f' || t === 'h') {
-    fillPattern(ctx, chapter === 0 ? 'grass' : chapter === 1 ? 'snow' : 'ash', x, y);
-  } else if (t === 's' || t === 'i') fillPattern(ctx, 'snow', x, y);
-  else if (t === 'a') fillPattern(ctx, 'ash', x, y);
-  else if (t === 'r') fillPattern(ctx, 'water', x, y);
-  if (alt && t !== 'r' && t !== 'l') {
+  const fieldName = chapter === 0 ? 'grass' : chapter === 1 ? 'snow' : 'ash';
+  const onField = (terrainImage(fieldName)
+    && (t === '.' || t === 'f' || t === 'h' || t === 's' || t === 'a' || t === 'F' || t === 'g' || t === 'R'))
+    || t === 'r' || t === 'i' || t === 'l'; // continuous bodies drawn in drawField
+  if (!onField) {
+    ctx.fillStyle = base;
+    tileRect(ctx, x, y);
+  }
+  if (alt && t !== 'r' && t !== 'l' && !onField) {
     ctx.fillStyle = 'rgba(0,0,0,0.045)';
     tileRect(ctx, x, y);
   }
 
   // Painted ground: soft dirt patches and grass blades, never graph paper.
-  if (t === '.' || t === 'f' || t === 'h') {
+  if ((t === '.' || t === 'f' || t === 'h') && !onField) {
     ctx.fillStyle = 'rgba(146,116,72,0.16)';
     ctx.beginPath();
     ctx.ellipse(px + 14 + hash(x, y, 21) * 40, py + 16 + hash(y, x, 22) * 36,
@@ -121,7 +113,7 @@ function drawTerrainTile(ctx, game, x, y) {
       ctx.fill();
     }
   }
-  if (t === 's' || t === 'a') {
+  if ((t === 's' || t === 'a') && !onField) {
     ctx.fillStyle = t === 's' ? 'rgba(255,255,255,0.55)' : 'rgba(40,26,18,0.20)';
     for (let i = 0; i < 6; i++) {
       ctx.beginPath();
@@ -202,7 +194,7 @@ function drawTerrainTile(ctx, game, x, y) {
     }
   }
 
-  if (t === 'r') {
+  if (t === 'r' && !terrainImage('water')) {
     const depth = ctx.createLinearGradient(px, py, px + TILE, py);
     depth.addColorStop(0, 'rgba(255,255,255,0.20)');
     depth.addColorStop(0.5, 'rgba(10,60,110,0.22)');
@@ -226,7 +218,7 @@ function drawTerrainTile(ctx, game, x, y) {
     ctx.fillStyle = 'rgba(20,70,110,0.18)';
     ctx.fillRect(px, py + TILE - 7, TILE, 7);
   }
-  if (t === 'i') {
+  if (t === 'i' && false) { // lake body drawn in drawField
     ctx.strokeStyle = 'rgba(255,255,255,0.75)';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
@@ -237,7 +229,7 @@ function drawTerrainTile(ctx, game, x, y) {
     ctx.lineTo(px + TILE - 14, py + 22);
     ctx.stroke();
   }
-  if (t === 'l') {
+  if (t === 'l' && false) { // lava body drawn in drawField
     const glow = 0.5 + Math.sin(time * 3 + x * 1.7 + y) * 0.22;
     const molten = ctx.createRadialGradient(cx, cy, 4, cx, cy, 46);
     molten.addColorStop(0, `rgba(255,${190 + Math.round(glow * 40)},70,0.95)`);
@@ -306,9 +298,7 @@ function drawTerrainTile(ctx, game, x, y) {
     ctx.quadraticCurveTo(cx, py + TILE - 30, px + TILE - 16, py + TILE - 20);
     ctx.stroke();
   }
-  if (t === 'b') {
-    ctx.fillStyle = theme.water;
-    tileRect(ctx, x, y);
+  if (t === 'b') { // planks over the continuous river
     ctx.fillStyle = '#9a6b42';
     ctx.fillRect(px, py + 10, TILE, TILE - 20);
     ctx.strokeStyle = 'rgba(70,45,22,0.65)';
@@ -388,7 +378,129 @@ function overlayTile(ctx, x, y, fill, stroke) {
   }
 }
 
+// Whole-field ground painting plus continuous water / lava / ice bodies,
+// drawn under the per-tile features so nothing reads as repeating tiles.
+function drawField(ctx, game) {
+  const chapter = game.campaign.chapter;
+  const field = terrainImage(chapter === 0 ? 'grass' : chapter === 1 ? 'snow' : 'ash');
+  if (field) ctx.drawImage(field, 0, 0, COLS * TILE, ROWS * TILE);
+  const bounds = (chars) => {
+    let x0 = COLS; let x1 = -1; let y0 = ROWS; let y1 = -1;
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      if (!chars.includes(terrainAt(game, x, y))) continue;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    return x1 < 0 ? null : { x0, x1, y0, y1 };
+  };
+
+  const river = bounds('rb');
+  if (river) {
+    const rx = river.x0 * TILE;
+    const rw = (river.x1 - river.x0 + 1) * TILE;
+    ctx.fillStyle = 'rgba(222,196,140,0.9)';
+    ctx.beginPath();
+    ctx.roundRect(rx - 5, -8, rw + 10, ROWS * TILE + 16, 26);
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(rx + 3, -8, rw - 6, ROWS * TILE + 16, 22);
+    ctx.clip();
+    const water = terrainImage('water');
+    if (water) ctx.drawImage(water, rx - 40, 0, rw + 80, ROWS * TILE);
+    else { ctx.fillStyle = game.map.theme.water; ctx.fillRect(rx, 0, rw, ROWS * TILE); }
+    const depth = ctx.createLinearGradient(rx, 0, rx + rw, 0);
+    depth.addColorStop(0, 'rgba(255,255,255,0.16)');
+    depth.addColorStop(0.5, 'rgba(8,50,100,0.20)');
+    depth.addColorStop(1, 'rgba(255,255,255,0.12)');
+    ctx.fillStyle = depth;
+    ctx.fillRect(rx, 0, rw, ROWS * TILE);
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 9; i++) {
+      const wy = 34 + i * 68 + Math.sin(game.time * 1.8 + i * 1.9) * 4;
+      const wx = rx + 16 + hash(i, 3, 7) * (rw - 52);
+      ctx.beginPath();
+      ctx.moveTo(wx, wy);
+      ctx.quadraticCurveTo(wx + 18, wy - 6, wx + 38, wy);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  const lava = bounds('l');
+  if (lava) {
+    const lx = lava.x0 * TILE;
+    const lw = (lava.x1 - lava.x0 + 1) * TILE;
+    const molten = ctx.createLinearGradient(lx, 0, lx + lw, 0);
+    molten.addColorStop(0, '#8c2810');
+    molten.addColorStop(0.5, '#e8641e');
+    molten.addColorStop(1, '#8c2810');
+    ctx.fillStyle = molten;
+    ctx.beginPath();
+    ctx.roundRect(lx + 2, -8, lw - 4, ROWS * TILE + 16, 20);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(52,26,18,0.9)';
+    for (let i = 0; i < 16; i++) {
+      const bx = lx + 16 + hash(i, 21, 3) * (lw - 32);
+      const by = 22 + hash(i, 22, 4) * (ROWS * TILE - 44);
+      ctx.beginPath();
+      ctx.moveTo(bx - 17, by + 5);
+      ctx.lineTo(bx - 7, by - 9);
+      ctx.lineTo(bx + 10, by - 7);
+      ctx.lineTo(bx + 17, by + 6);
+      ctx.lineTo(bx, by + 11);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.strokeStyle = `rgba(255,220,130,${0.55 + Math.sin(game.time * 3) * 0.2})`;
+    ctx.lineWidth = 2.4;
+    for (let i = 0; i < 6; i++) {
+      const cy = 50 + i * 104 + hash(i, 23, 5) * 40;
+      ctx.beginPath();
+      ctx.moveTo(lx + 8, cy);
+      ctx.quadraticCurveTo(lx + lw / 2, cy - 22, lx + lw - 8, cy + 8);
+      ctx.stroke();
+    }
+  }
+
+  const ice = bounds('i');
+  if (ice) {
+    const ix = ice.x0 * TILE;
+    const iy = ice.y0 * TILE;
+    const iw = (ice.x1 - ice.x0 + 1) * TILE;
+    const ih = (ice.y1 - ice.y0 + 1) * TILE;
+    const lake = ctx.createRadialGradient(
+      ix + iw / 2, iy + ih / 2, 30, ix + iw / 2, iy + ih / 2, iw * 0.62,
+    );
+    lake.addColorStop(0, '#cfe9f4');
+    lake.addColorStop(0.7, '#a8d4e6');
+    lake.addColorStop(1, '#8fc3da');
+    ctx.fillStyle = lake;
+    ctx.beginPath();
+    ctx.roundRect(ix + 4, iy + 4, iw - 8, ih - 8, 42);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 7; i++) {
+      const sx = ix + 30 + hash(i, 31, 6) * (iw - 60);
+      const sy = iy + 26 + hash(i, 32, 7) * (ih - 52);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + 34 - hash(i, 33, 8) * 60, sy + 22);
+      ctx.lineTo(sx + 12 - hash(i, 34, 9) * 40, sy + 48);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.20)';
+    ctx.beginPath();
+    ctx.ellipse(ix + iw * 0.36, iy + ih * 0.3, iw * 0.26, ih * 0.16, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 export function drawBoard(ctx, game) {
+  drawField(ctx, game);
   for (let y = 0; y < ROWS; y++) {
     for (let x = 0; x < COLS; x++) drawTerrainTile(ctx, game, x, y);
   }
