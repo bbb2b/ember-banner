@@ -3,6 +3,7 @@
 import { TERRAIN } from './config.js';
 import { attackPreview } from './combat.js';
 import { key, manhattan } from './pathfinding.js';
+import { drawPortrait } from './render-units.js';
 import { atkOf, classOf, defOf, moveOf, terrainAt, unitAt } from './state.js';
 
 const el = (id) => document.getElementById(id);
@@ -34,7 +35,7 @@ function updateTurnOrder(game) {
     const state = unit === game.active ? 'active' : unit.acted || !unit.alive ? 'done' : '';
     const hpPct = Math.max(0, Math.round((unit.hp / unit.maxHp) * 100));
     return `<li class="turn-chip ${unit.faction} ${state}" title="${unit.name} — ${cls.label}">
-      <span class="chip-hp"><i style="width:${hpPct}%"></i></span>${cls.glyph}
+      <span class="chip-hp"><i style="width:${hpPct}%"></i></span><span class="chip-initial">${unit.name.replace(/^The /, '')[0]}</span>
       <span class="chip-name">${unit.name.split(' ').pop()}</span></li>`;
   }).join('');
 }
@@ -42,9 +43,7 @@ function updateTurnOrder(game) {
 function updateUnitCard(game, unit) {
   if (!unit) return;
   const cls = classOf(unit);
-  els['unit-portrait'].textContent = cls.glyph;
-  els['unit-portrait'].className = unit.faction === 'enemy' ? 'enemy' : '';
-  els['unit-portrait'].id = 'unit-portrait';
+  drawPortrait(els['unit-portrait'], unit);
   els['unit-name'].textContent = unit.name;
   els['unit-faction'].textContent = unit.faction === 'hero' ? 'WARDEN' : cls.boss ? '★ COMMANDER' : 'RAIDER';
   els['unit-faction'].className = unit.faction === 'enemy' ? 'enemy' : '';

@@ -19,6 +19,9 @@ function body(ctx, cx, baseY, w, h, color) {
   ctx.quadraticCurveTo(cx + w / 2, baseY - h * 0.72, cx + w / 2, baseY);
   ctx.closePath();
   ctx.fill();
+  ctx.strokeStyle = 'rgba(20,16,12,0.38)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
 }
 
 function head(ctx, cx, cy, r = 8) {
@@ -26,6 +29,9 @@ function head(ctx, cx, cy, r = 8) {
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(90,58,34,0.45)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
   ctx.fillStyle = '#2b2118';
   ctx.beginPath();
   ctx.arc(cx - r * 0.34, cy - 0.5, 1.25, 0, Math.PI * 2);
@@ -281,6 +287,39 @@ function drawClassFigure(ctx, unit, cx, baseY, p) {
 
 const STATUS_ICONS = { burn: '🔥', rooted: '⛓', shielded: '🛡', smoked: '☁', hexed: '☾', rallied: '⚑' };
 
+// Big bust portrait for the side panel: the same figure, drawn large over a
+// faction-tinted backdrop with a soft ground shadow.
+export function drawPortrait(canvas, unit) {
+  const pctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  const hero = unit.faction === 'hero';
+  const grad = pctx.createRadialGradient(w / 2, h * 0.34, 8, w / 2, h * 0.55, w * 0.95);
+  grad.addColorStop(0, hero ? '#4a6ea8' : '#7a4460');
+  grad.addColorStop(1, hero ? '#1a2a4a' : '#2e1e3a');
+  pctx.fillStyle = grad;
+  pctx.fillRect(0, 0, w, h);
+  pctx.fillStyle = 'rgba(255,255,255,0.10)';
+  for (let i = 0; i < 14; i++) {
+    pctx.beginPath();
+    pctx.arc(((i * 53) % w) + 6, ((i * 37) % h) + 6, 1.6, 0, Math.PI * 2);
+    pctx.fill();
+  }
+  pctx.fillStyle = 'rgba(0,0,0,0.35)';
+  pctx.beginPath();
+  pctx.ellipse(w / 2, h - 16, 40, 9, 0, 0, Math.PI * 2);
+  pctx.fill();
+  pctx.save();
+  pctx.translate(w / 2, h - 14);
+  pctx.scale(2.05, 2.05);
+  pctx.translate(-w / 2, -(h - 14));
+  drawClassFigure(pctx, unit, w / 2, h - 14, PALETTES[unit.faction]);
+  pctx.restore();
+  pctx.strokeStyle = hero ? 'rgba(53,196,181,0.8)' : 'rgba(228,87,61,0.85)';
+  pctx.lineWidth = 4;
+  pctx.strokeRect(2, 2, w - 4, h - 4);
+}
+
 export function drawUnits(ctx, game) {
   const sorted = game.units.slice().sort((a, b) => a.py - b.py);
   for (const unit of sorted) {
@@ -336,7 +375,12 @@ export function drawUnits(ctx, game) {
       }
     }
 
+    ctx.save();
+    ctx.translate(cx, groundY + bob);
+    ctx.scale(1.16, 1.16);
+    ctx.translate(-cx, -(groundY + bob));
     drawClassFigure(ctx, unit, cx, groundY + bob, PALETTES[unit.faction]);
+    ctx.restore();
     if (unit.flash > 0) {
       ctx.globalAlpha = alpha * unit.flash * 0.75;
       ctx.fillStyle = '#ffffff';

@@ -68,6 +68,12 @@ body {
 .turn-chip.enemy { border-color: rgba(228, 87, 61, 0.8); background: #40263c; }
 .turn-chip.active { transform: translateY(-3px) scale(1.14); border-color: var(--gold); box-shadow: 0 0 0 2px rgba(232,182,76,.35), 0 6px 14px rgba(0,0,0,.4); z-index: 2; }
 .turn-chip.done { opacity: 0.38; filter: grayscale(0.7); }
+.turn-chip .chip-initial {
+  font-family: Georgia, serif; font-weight: 700; font-size: 19px; color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,.6); margin-bottom: 7px;
+}
+.turn-chip.hero .chip-initial { color: #bff3ec; }
+.turn-chip.enemy .chip-initial { color: #ffd2c4; }
 .turn-chip .chip-name {
   position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%);
   font-size: 8.5px; letter-spacing: 0.4px; color: #fff; text-shadow: 0 1px 2px #000;
@@ -145,13 +151,9 @@ body {
 #side-panel h3 { font-size: 11px; letter-spacing: 1.8px; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; }
 #unit-card { display: flex; gap: 13px; align-items: stretch; }
 #unit-portrait {
-  width: 74px; flex: 0 0 74px; display: grid; place-items: center;
-  font-size: 44px; border-radius: 12px;
-  background: radial-gradient(circle at 50% 32%, #3d5a8f, #1d2c4c 72%);
-  border: 2px solid rgba(53,196,181,.65);
-  color: #dff7f2;
+  width: 74px; height: 86px; flex: 0 0 74px;
+  border-radius: 12px;
 }
-#unit-portrait.enemy { border-color: rgba(228,87,61,.75); background: radial-gradient(circle at 50% 32%, #6b3550, #33203c 72%); }
 #unit-main { flex: 1; min-width: 0; }
 #unit-name-row { display: flex; align-items: baseline; gap: 9px; }
 #unit-name { font-family: Georgia, serif; font-size: 26px; line-height: 1.05; }

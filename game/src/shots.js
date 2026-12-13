@@ -86,13 +86,13 @@ export function applyShotPreset(game, shot) {
     return { round: 4, queue: game.queue, turnIndex: activate(game, 'Kit'), hover: { x: 9, y: 4 }, ability: false };
   }
 
-  // cover: Rowan lines up a shot across the ford while Mira holds the bridge.
+  // cover: Mira holds the bridge face-to-face with Ghor, Kit on his flank.
   place(game, 'Mira', 5, 4, 24);
   place(game, 'Rowan', 4, 2, 20);
   place(game, 'Sera', 3, 5, 18);
   place(game, 'Ansel', 2, 4, 22);
-  place(game, 'Kit', 7, 3, 17);
-  place(game, 'Ghor', 7, 4, 19);
+  place(game, 'Kit', 7, 4, 17);
+  place(game, 'Ghor', 6, 4, 19);
   place(game, 'Pell', 7, 2, 12);
   place(game, 'Vex', 9, 3, 19);
   place(game, 'Mother Sable', 8, 6, 18);
@@ -100,8 +100,8 @@ export function applyShotPreset(game, shot) {
   place(game, 'Bram', 10, 5, 32);
   const ghor = game.units.find((u) => u.name === 'Ghor');
   ghor.statuses.burn = 2;
-  burst(game, 7, 4, '#ff8a3d', 14, 120);
-  pushLog(game, '<b>Kit</b> flanks <b>Pell</b> across the ford — +15 hit, +2 damage for Rowan’s shot.');
-  pushLog(game, '<b>Rowan</b> to move — Pell is in longbow range across the ford.');
-  return { round: 2, queue: game.queue, turnIndex: activate(game, 'Rowan'), hover: { x: 7, y: 2 }, ability: false };
+  burst(game, 6, 4, '#ff8a3d', 14, 120);
+  pushLog(game, '<b>Kit</b> flanks <b>Ghor</b> on the bridge — +15 hit, +2 damage for the next strike.');
+  pushLog(game, '<b>Mira</b> to move — Ghor is in sword range, and Kit has his flank.');
+  return { round: 2, queue: game.queue, turnIndex: activate(game, 'Mira'), hover: { x: 6, y: 4 }, ability: false };
 }

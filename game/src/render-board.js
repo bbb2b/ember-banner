@@ -37,26 +37,54 @@ function drawTerrainTile(ctx, game, x, y) {
   const py = y * TILE;
   const alt = (x + y) % 2 === 0;
 
-  let base = alt ? theme.ground : theme.groundAlt;
-  if (t === 's') base = alt ? '#e6eff4' : '#d7e5ec';
-  if (t === 'a') base = alt ? '#8a6a52' : '#7d5f49';
+  let base = theme.ground;
+  if (t === 's') base = '#e2ecf1';
+  if (t === 'a') base = '#86644c';
   if (t === 'r' || t === 'i') base = t === 'r' ? theme.water : '#a8d4e6';
   if (t === 'l') base = '#c94f1e';
   ctx.fillStyle = base;
   tileRect(ctx, x, y);
-
-  // Speckle so flat tiles read as ground, not graph paper.
-  ctx.fillStyle = 'rgba(255,255,255,0.10)';
-  for (let i = 0; i < 4; i++) {
-    const sx = px + 6 + hash(x, y, i) * (TILE - 12);
-    const sy = py + 6 + hash(y, x, i + 9) * (TILE - 12);
-    ctx.fillRect(sx, sy, 3, 2);
+  if (alt && t !== 'r' && t !== 'l') {
+    ctx.fillStyle = 'rgba(0,0,0,0.045)';
+    tileRect(ctx, x, y);
   }
-  ctx.fillStyle = 'rgba(0,0,0,0.08)';
-  for (let i = 0; i < 3; i++) {
-    const sx = px + 6 + hash(x + 40, y, i) * (TILE - 12);
-    const sy = py + 6 + hash(y + 40, x, i + 3) * (TILE - 12);
-    ctx.fillRect(sx, sy, 4, 2);
+
+  // Painted ground: soft dirt patches and grass blades, never graph paper.
+  if (t === '.' || t === 'f' || t === 'h') {
+    ctx.fillStyle = 'rgba(146,116,72,0.16)';
+    ctx.beginPath();
+    ctx.ellipse(px + 14 + hash(x, y, 21) * 40, py + 16 + hash(y, x, 22) * 36,
+      13 + hash(x, y, 23) * 12, 6 + hash(y, x, 24) * 5, hash(x, y, 25) * 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(38,92,44,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 7; i++) {
+      const gx = px + 7 + hash(x, y, i + 30) * (TILE - 14);
+      const gy = py + 12 + hash(y, x, i + 40) * (TILE - 16);
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.quadraticCurveTo(gx + 1.5, gy - 5, gx + 3.5, gy - 7.5);
+      ctx.moveTo(gx + 3, gy);
+      ctx.quadraticCurveTo(gx + 3.5, gy - 4.5, gx + 6, gy - 6);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,244,190,0.5)';
+    for (let i = 0; i < 2; i++) {
+      if (hash(x, y, i + 60) > 0.45) continue;
+      ctx.beginPath();
+      ctx.arc(px + 10 + hash(x, y, i + 61) * 48, py + 10 + hash(y, x, i + 62) * 48, 1.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  if (t === 's' || t === 'a') {
+    ctx.fillStyle = t === 's' ? 'rgba(255,255,255,0.55)' : 'rgba(40,26,18,0.20)';
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.arc(px + 7 + hash(x, y, i + 70) * 54, py + 7 + hash(y, x, i + 80) * 54,
+        t === 's' ? 1.5 : 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   const cx = px + TILE / 2;
@@ -64,6 +92,15 @@ function drawTerrainTile(ctx, game, x, y) {
   const time = game.time;
 
   if (t === 'r') {
+    const depth = ctx.createLinearGradient(px, py, px + TILE, py);
+    depth.addColorStop(0, 'rgba(255,255,255,0.20)');
+    depth.addColorStop(0.5, 'rgba(10,60,110,0.22)');
+    depth.addColorStop(1, 'rgba(255,255,255,0.14)');
+    ctx.fillStyle = depth;
+    tileRect(ctx, x, y);
+    ctx.fillStyle = 'rgba(222,196,140,0.85)';
+    if (x === 0 || terrainAt(game, x - 1, y) !== 'r') ctx.fillRect(px, py, 5, TILE);
+    if (x === COLS - 1 || terrainAt(game, x + 1, y) !== 'r') ctx.fillRect(px + TILE - 5, py, 5, TILE);
     ctx.strokeStyle = 'rgba(255,255,255,0.45)';
     ctx.lineWidth = 2;
     for (let i = 0; i < 2; i++) {
@@ -102,9 +139,19 @@ function drawTerrainTile(ctx, game, x, y) {
     ctx.fill();
   }
   if (t === 'f') {
-    drawTree(ctx, px + 20, py + 30, 0.95, theme.tree, game.campaign.chapter === 1);
-    drawTree(ctx, px + 47, py + 40, 1.15, theme.tree, game.campaign.chapter === 1);
-    drawTree(ctx, px + 34, py + 18, 0.7, theme.tree, game.campaign.chapter === 1);
+    ctx.fillStyle = 'rgba(24,58,34,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 12, 27, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    drawTree(ctx, px + 19, py + 32, 1.05, theme.tree, game.campaign.chapter === 1);
+    drawTree(ctx, px + 48, py + 42, 1.28, theme.tree, game.campaign.chapter === 1);
+    drawTree(ctx, px + 35, py + 20, 0.82, theme.tree, game.campaign.chapter === 1);
+    ctx.fillStyle = 'rgba(190,230,170,0.35)';
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.arc(px + 12 + hash(x, y, i + 90) * 44, py + 10 + hash(y, x, i + 95) * 30, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
   if (t === 'h') {
     ctx.fillStyle = theme.hill;
@@ -223,10 +270,10 @@ export function drawBoard(ctx, game) {
   if (playerTurn && game.mode === 'move' && !game.hasMoved) {
     for (const tile of game.reachable.values()) {
       if (tile.x === game.active.x && tile.y === game.active.y) continue;
-      overlayTile(ctx, tile.x, tile.y, 'rgba(64,156,255,0.42)', 'rgba(190,225,255,0.75)');
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      overlayTile(ctx, tile.x, tile.y, 'rgba(64,156,255,0.30)', 'rgba(190,225,255,0.85)');
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
       ctx.beginPath();
-      ctx.arc(tile.x * TILE + TILE / 2, tile.y * TILE + TILE / 2, 3.4, 0, Math.PI * 2);
+      ctx.arc(tile.x * TILE + TILE / 2, tile.y * TILE + TILE / 2, 2.8, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -271,6 +318,19 @@ export function drawBoard(ctx, game) {
     ctx.stroke();
     ctx.setLineDash([]);
   }
+
+  // Vignette and a gilt frame so the board sits in the page like a painting.
+  const vignette = ctx.createRadialGradient(
+    COLS * TILE / 2, ROWS * TILE / 2, ROWS * TILE * 0.42,
+    COLS * TILE / 2, ROWS * TILE / 2, COLS * TILE * 0.72,
+  );
+  vignette.addColorStop(0, 'rgba(0,0,0,0)');
+  vignette.addColorStop(1, 'rgba(8,12,24,0.30)');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
+  ctx.strokeStyle = 'rgba(232,182,76,0.55)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(1.5, 1.5, COLS * TILE - 3, ROWS * TILE - 3);
 
   // Cursor.
   const cur = game.hover || game.cursor;
