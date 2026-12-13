@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ember Banner — Turn-Based Tactics</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="stage">
+  <header id="topbar">
+    <div id="brand">
+      <div id="crest">♜</div>
+      <div>
+        <h1>EMBER BANNER</h1>
+        <p id="chapter-label">Chapter 1 · The Broken Ford</p>
+      </div>
+    </div>
+    <section id="turn-order-wrap" aria-label="Turn order">
+      <span id="turn-order-label">TURN ORDER</span>
+      <ol id="turn-order"></ol>
+    </section>
+    <div id="round-box">
+      <span id="phase-label">YOUR MOVE</span>
+      <strong id="round-label">Round 1</strong>
+    </div>
+  </header>
+
+  <section id="play-area">
+    <div id="board-wrap">
+      <canvas id="board" width="816" height="612" aria-label="Tactics board"></canvas>
+      <div id="objective-banner">
+        <span>OBJECTIVE</span>
+        <strong id="objective-text">Rout the raiders at the ford</strong>
+      </div>
+      <div id="overlay" hidden>
+        <div id="overlay-card">
+          <p id="overlay-kicker">VICTORY</p>
+          <h2 id="overlay-title">The ford is ours</h2>
+          <p id="overlay-body"></p>
+          <div id="boon-row"></div>
+          <button id="overlay-button" type="button">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <aside id="side-panel">
+      <section id="unit-card">
+        <div id="unit-portrait">♞</div>
+        <div id="unit-main">
+          <div id="unit-name-row">
+            <h2 id="unit-name">Mira</h2>
+            <span id="unit-faction">WARDEN</span>
+          </div>
+          <p id="unit-class">Knight · Sword, range 1</p>
+          <div id="hp-track"><div id="hp-fill"></div><span id="hp-text">26 / 26 HP</span></div>
+          <div id="stat-row">
+            <span>Move <b id="stat-move">4</b></span>
+            <span>Atk <b id="stat-atk">8</b></span>
+            <span>Def <b id="stat-def">3</b></span>
+            <span>Spd <b id="stat-spd">5</b></span>
+          </div>
+          <p id="unit-status"></p>
+        </div>
+      </section>
+
+      <section id="preview-card">
+        <h3 id="preview-title">Move preview</h3>
+        <p id="preview-body">Blue tiles are reachable. Red-ringed foes can be attacked.</p>
+        <div id="preview-numbers"></div>
+      </section>
+
+      <section id="action-card">
+        <h3>Actions</h3>
+        <div id="action-buttons">
+          <button id="ability-button" type="button">✦ Ability <kbd>Q</kbd></button>
+          <button id="undo-button" type="button">↩ Undo move <kbd>U</kbd></button>
+          <button id="wait-button" type="button">⏳ Wait <kbd>E</kbd></button>
+        </div>
+        <p id="ability-text"></p>
+      </section>
+
+      <section id="terrain-card">
+        <h3 id="terrain-title">Meadow</h3>
+        <p id="terrain-body">Open ground. No bonus, no cover.</p>
+        <div id="legend">
+          <span><i class="swatch move-swatch"></i>Move</span>
+          <span><i class="swatch attack-swatch"></i>Attack</span>
+          <span><i class="swatch heal-swatch"></i>Heal</span>
+          <span><i class="swatch ability-swatch"></i>Ability</span>
+        </div>
+      </section>
+    </aside>
+  </section>
+
+  <footer id="bottombar">
+    <div id="log" aria-live="polite"></div>
+    <div id="help-line">
+      <span><b>Click</b> move / attack</span>
+      <span><b>WASD</b> cursor</span>
+      <span><b>Enter</b> confirm</span>
+      <span><b>Q</b> ability</span>
+      <span><b>E</b> wait</span>
+      <span><b>Esc</b> cancel</span>
+      <span><b>H</b> help</span>
+      <span><b>M</b> sound</span>
+    </div>
+  </footer>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
