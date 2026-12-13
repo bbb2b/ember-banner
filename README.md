@@ -55,7 +55,9 @@ node serve.ts   # http://localhost:8080
 - `game/` — the playable static game (`index.html`, `styles.css`,
   `src/*.js`, one job per file: config, maps, state, pathfinding, combat,
   enemy AI, board and unit rendering, UI panel, input, effects, audio,
-  screenshot presets, and the turn engine in `main.js`)
+  painted-sprite loading, screenshot presets, and the turn engine in
+  `main.js`; `assets/` holds the painted character sprites and terrain
+  textures, generated for this game and sliced/keyed locally)
 - `screenshots/` — four real browser renders of the game
 - `main.ts` — the hand-in program: copies `game/` and `screenshots/` to
   the output and writes `dossier.json` with `vendor/makefun-game.ts`

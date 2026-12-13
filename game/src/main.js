@@ -11,6 +11,7 @@ import { inWeaponRange, key, manhattan, reachableTiles, ringTiles } from './path
 import { drawBoard } from './render-board.js';
 import { drawEffects, drawUnits } from './render-units.js';
 import { cacheElements, updatePanel } from './render-ui.js';
+import { spritesReady } from './sprites.js';
 import { applyShotPreset, shotChapter } from './shots.js';
 import {
   applyBoon, classOf, livingUnits, loadChapter, moveOf, newCampaign,
@@ -20,6 +21,8 @@ import {
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 cacheElements();
+// Repaint the side panel portrait once painted sprites arrive.
+spritesReady.then(() => { if (game) updatePanel(game); });
 
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');

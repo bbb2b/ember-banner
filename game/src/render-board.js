@@ -10,6 +10,31 @@ function hash(x, y, salt = 0) {
   return ((n * 1274126177) >>> 0) / 4294967296;
 }
 
+// Painted terrain textures (game/assets/terrain-*.png), tiled as patterns.
+const terrainImages = {};
+for (const name of ['grass', 'snow', 'ash', 'water']) {
+  const img = new Image();
+  img.src = `assets/terrain-${name}.png`;
+  terrainImages[name] = img;
+}
+const patternCache = new Map();
+function terrainPattern(ctx, name) {
+  const img = terrainImages[name];
+  if (!img.complete || !img.naturalWidth) return null;
+  if (!patternCache.has(name)) patternCache.set(name, ctx.createPattern(img, 'repeat'));
+  return patternCache.get(name);
+}
+function fillPattern(ctx, name, x, y) {
+  const pattern = terrainPattern(ctx, name);
+  if (!pattern) return false;
+  ctx.save();
+  ctx.translate(x * TILE, y * TILE);
+  ctx.fillStyle = pattern;
+  ctx.fillRect(0, 0, TILE, TILE);
+  ctx.restore();
+  return true;
+}
+
 function tileRect(ctx, x, y, inset = 0) {
   ctx.fillRect(x * TILE + inset, y * TILE + inset, TILE - inset * 2, TILE - inset * 2);
 }
@@ -56,6 +81,13 @@ function drawTerrainTile(ctx, game, x, y) {
   if (t === 'l') base = '#c94f1e';
   ctx.fillStyle = base;
   tileRect(ctx, x, y);
+  // Painted texture over the flat base where one fits the terrain.
+  const chapter = game.campaign.chapter;
+  if (t === '.' || t === 'f' || t === 'h') {
+    fillPattern(ctx, chapter === 0 ? 'grass' : chapter === 1 ? 'snow' : 'ash', x, y);
+  } else if (t === 's' || t === 'i') fillPattern(ctx, 'snow', x, y);
+  else if (t === 'a') fillPattern(ctx, 'ash', x, y);
+  else if (t === 'r') fillPattern(ctx, 'water', x, y);
   if (alt && t !== 'r' && t !== 'l') {
     ctx.fillStyle = 'rgba(0,0,0,0.045)';
     tileRect(ctx, x, y);

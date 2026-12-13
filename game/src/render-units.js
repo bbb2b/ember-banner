@@ -2,6 +2,7 @@
 // hood and bow, pointed hat, halo, cloak, horns, crown — drawn as vectors so
 // the field reads at a glance, with faction rings, HP bars, and status pips.
 import { TILE } from './config.js';
+import { spriteFor } from './sprites.js';
 import { classOf } from './state.js';
 
 const PALETTES = {
@@ -343,12 +344,19 @@ export function drawPortrait(canvas, unit) {
   pctx.beginPath();
   pctx.ellipse(w / 2, h - 16, 40, 9, 0, 0, Math.PI * 2);
   pctx.fill();
-  pctx.save();
-  pctx.translate(w / 2, h - 14);
-  pctx.scale(2.05, 2.05);
-  pctx.translate(-w / 2, -(h - 14));
-  drawClassFigure(pctx, unit, w / 2, h - 14, PALETTES[unit.faction]);
-  pctx.restore();
+  const sprite = spriteFor(unit.cls);
+  if (sprite) {
+    const sh = h - 8;
+    const sw = sprite.naturalWidth * sh / sprite.naturalHeight;
+    pctx.drawImage(sprite, w / 2 - sw / 2, h - 4 - sh, sw, sh);
+  } else {
+    pctx.save();
+    pctx.translate(w / 2, h - 14);
+    pctx.scale(2.05, 2.05);
+    pctx.translate(-w / 2, -(h - 14));
+    drawClassFigure(pctx, unit, w / 2, h - 14, PALETTES[unit.faction]);
+    pctx.restore();
+  }
   pctx.strokeStyle = hero ? 'rgba(53,196,181,0.8)' : 'rgba(228,87,61,0.85)';
   pctx.lineWidth = 4;
   pctx.strokeRect(2, 2, w - 4, h - 4);
@@ -409,12 +417,19 @@ export function drawUnits(ctx, game) {
       }
     }
 
-    ctx.save();
-    ctx.translate(cx, groundY + bob);
-    ctx.scale(1.3, 1.3);
-    ctx.translate(-cx, -(groundY + bob));
-    drawClassFigure(ctx, unit, cx, groundY + bob, PALETTES[unit.faction]);
-    ctx.restore();
+    const sprite = spriteFor(unit.cls);
+    if (sprite) {
+      const h = classOf(unit).boss ? 98 : 88;
+      const w = sprite.naturalWidth * h / sprite.naturalHeight;
+      ctx.drawImage(sprite, cx - w / 2, groundY + 4 + bob - h, w, h);
+    } else {
+      ctx.save();
+      ctx.translate(cx, groundY + bob);
+      ctx.scale(1.3, 1.3);
+      ctx.translate(-cx, -(groundY + bob));
+      drawClassFigure(ctx, unit, cx, groundY + bob, PALETTES[unit.faction]);
+      ctx.restore();
+    }
     if (unit.flash > 0) {
       ctx.globalAlpha = alpha * unit.flash * 0.75;
       ctx.fillStyle = '#ffffff';
