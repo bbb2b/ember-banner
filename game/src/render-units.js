@@ -10,8 +10,20 @@ const PALETTES = {
 };
 const SKIN = '#f0c8a0';
 
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, Math.max(0, (n >> 16) + amt));
+  const g = Math.min(255, Math.max(0, ((n >> 8) & 255) + amt));
+  const b = Math.min(255, Math.max(0, (n & 255) + amt));
+  return `rgb(${r},${g},${b})`;
+}
+
 function body(ctx, cx, baseY, w, h, color) {
-  ctx.fillStyle = color;
+  const grad = ctx.createLinearGradient(cx - w / 2, baseY - h, cx + w / 2, baseY);
+  grad.addColorStop(0, shade(color, 34));
+  grad.addColorStop(0.55, color);
+  grad.addColorStop(1, shade(color, -30));
+  ctx.fillStyle = grad;
   ctx.beginPath();
   ctx.moveTo(cx - w / 2, baseY);
   ctx.quadraticCurveTo(cx - w / 2, baseY - h * 0.72, cx - w * 0.3, baseY - h);
@@ -22,6 +34,18 @@ function body(ctx, cx, baseY, w, h, color) {
   ctx.strokeStyle = 'rgba(20,16,12,0.38)';
   ctx.lineWidth = 1.8;
   ctx.stroke();
+  // hem trim + boots peeking under the robe/armor
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - w / 2 + 3, baseY - 3.5);
+  ctx.quadraticCurveTo(cx, baseY + 0.5, cx + w / 2 - 3, baseY - 3.5);
+  ctx.stroke();
+  ctx.fillStyle = '#3a2a1c';
+  ctx.beginPath();
+  ctx.ellipse(cx - w * 0.22, baseY + 1.5, 5.2, 3, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx + w * 0.22, baseY + 1.5, 5.2, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function head(ctx, cx, cy, r = 8) {
@@ -34,8 +58,18 @@ function head(ctx, cx, cy, r = 8) {
   ctx.stroke();
   ctx.fillStyle = '#2b2118';
   ctx.beginPath();
-  ctx.arc(cx - r * 0.34, cy - 0.5, 1.25, 0, Math.PI * 2);
-  ctx.arc(cx + r * 0.34, cy - 0.5, 1.25, 0, Math.PI * 2);
+  ctx.arc(cx - r * 0.34, cy - 0.5, 1.35, 0, Math.PI * 2);
+  ctx.arc(cx + r * 0.34, cy - 0.5, 1.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(120,70,40,0.75)';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.arc(cx, cy + r * 0.34, r * 0.3, 0.25, Math.PI - 0.25);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(240,140,110,0.4)';
+  ctx.beginPath();
+  ctx.arc(cx - r * 0.58, cy + r * 0.3, r * 0.22, 0, Math.PI * 2);
+  ctx.arc(cx + r * 0.58, cy + r * 0.3, r * 0.22, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -351,7 +385,7 @@ export function drawUnits(ctx, game) {
       ctx.stroke();
       // chevron marker
       ctx.fillStyle = '#ffd95e';
-      const cy = groundY - 72 + Math.sin(game.time * 5) * 3;
+      const cy = groundY - 94 + Math.sin(game.time * 5) * 3;
       ctx.beginPath();
       ctx.moveTo(cx - 8, cy);
       ctx.lineTo(cx + 8, cy);
@@ -377,7 +411,7 @@ export function drawUnits(ctx, game) {
 
     ctx.save();
     ctx.translate(cx, groundY + bob);
-    ctx.scale(1.16, 1.16);
+    ctx.scale(1.3, 1.3);
     ctx.translate(-cx, -(groundY + bob));
     drawClassFigure(ctx, unit, cx, groundY + bob, PALETTES[unit.faction]);
     ctx.restore();
@@ -406,34 +440,35 @@ export function drawUnits(ctx, game) {
     }
 
     if (unit.alive) {
-      // HP bar
-      const w = 42;
+      // Name plate with the HP bar riding on top of it.
       const ratio = Math.max(0, unit.hp / unit.maxHp);
-      ctx.fillStyle = 'rgba(0,0,0,0.62)';
-      ctx.fillRect(cx - w / 2 - 1, groundY - 66 + bob, w + 2, 7);
-      ctx.fillStyle = ratio > 0.5 ? '#58c96b' : ratio > 0.25 ? '#e8b64c' : '#e4573d';
-      ctx.fillRect(cx - w / 2, groundY - 65 + bob, w * ratio, 5);
-      // name plate
       ctx.font = '700 10.5px "Avenir Next", "Segoe UI", sans-serif';
       const label = classOf(unit).boss ? `★ ${unit.name}` : unit.name;
-      const tw = ctx.measureText(label).width;
-      ctx.fillStyle = 'rgba(8,12,22,0.72)';
+      const tw = Math.max(ctx.measureText(label).width, 40);
+      ctx.fillStyle = 'rgba(8,12,22,0.78)';
       ctx.beginPath();
-      ctx.roundRect(cx - tw / 2 - 5, groundY + 6, tw + 10, 14, 4);
+      ctx.roundRect(cx - tw / 2 - 6, groundY + 5, tw + 12, 19, 5);
       ctx.fill();
+      ctx.strokeStyle = unit.faction === 'hero' ? 'rgba(53,196,181,0.55)' : 'rgba(228,87,61,0.6)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(cx - tw / 2 - 3, groundY + 7.5, tw + 6, 4.5);
+      ctx.fillStyle = ratio > 0.5 ? '#58c96b' : ratio > 0.25 ? '#e8b64c' : '#e4573d';
+      ctx.fillRect(cx - tw / 2 - 3, groundY + 7.5, (tw + 6) * ratio, 4.5);
       ctx.fillStyle = unit.faction === 'hero' ? '#bff3ec' : '#ffd2c4';
       ctx.textAlign = 'center';
-      ctx.fillText(label, cx, groundY + 16.5);
+      ctx.fillText(label, cx, groundY + 21.5);
       // status pips
       const statuses = Object.keys(unit.statuses);
       statuses.forEach((name, i) => {
         ctx.font = '12px sans-serif';
-        ctx.fillText(STATUS_ICONS[name] || '•', cx - 20 + i * 14, groundY - 52 + bob);
+        ctx.fillText(STATUS_ICONS[name] || '•', cx - 24 + i * 15, groundY - 78 + bob);
       });
       if (unit.acted && game.phase !== 'over') {
         ctx.fillStyle = 'rgba(255,255,255,0.75)';
         ctx.font = '700 11px sans-serif';
-        ctx.fillText('✓', cx + 22, groundY - 52 + bob);
+        ctx.fillText('✓', cx + 26, groundY - 78 + bob);
       }
     }
     ctx.restore();

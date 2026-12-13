@@ -15,16 +15,28 @@ function tileRect(ctx, x, y, inset = 0) {
 }
 
 function drawTree(ctx, cx, cy, scale, color, snowy) {
+  ctx.fillStyle = 'rgba(0,0,0,0.22)';
+  ctx.beginPath();
+  ctx.ellipse(cx + 3 * scale, cy + 17 * scale, 13 * scale, 4 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = '#5a4030';
   ctx.fillRect(cx - 2.5 * scale, cy + 8 * scale, 5 * scale, 10 * scale);
   for (let i = 0; i < 3; i++) {
-    const w = (21 - i * 5) * scale;
-    const top = cy - (22 - i * 9) * scale;
+    const w = (25 - i * 6) * scale;
+    const top = cy - (26 - i * 10) * scale;
     ctx.fillStyle = i === 2 && snowy ? '#e8f2f5' : color;
     ctx.beginPath();
-    ctx.moveTo(cx - w / 2, top + 16 * scale);
-    ctx.lineTo(cx, top);
-    ctx.lineTo(cx + w / 2, top + 16 * scale);
+    ctx.moveTo(cx - w / 2, top + 18 * scale);
+    ctx.quadraticCurveTo(cx - w * 0.22, top + 12 * scale, cx, top);
+    ctx.quadraticCurveTo(cx + w * 0.22, top + 12 * scale, cx + w / 2, top + 18 * scale);
+    ctx.quadraticCurveTo(cx, top + 22 * scale, cx - w / 2, top + 18 * scale);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.3, top + 15 * scale);
+    ctx.quadraticCurveTo(cx - w * 0.1, top + 9 * scale, cx, top + 2 * scale);
+    ctx.quadraticCurveTo(cx + w * 0.05, top + 10 * scale, cx - w * 0.05, top + 16 * scale);
     ctx.closePath();
     ctx.fill();
   }
@@ -91,6 +103,73 @@ function drawTerrainTile(ctx, game, x, y) {
   const cy = py + TILE / 2;
   const time = game.time;
 
+  // The old road runs through every chapter to the crossing / gate.
+  if (y === 4 && (t === '.' || t === 's' || t === 'a' || t === 'f')) {
+    ctx.fillStyle = game.campaign.chapter === 1 ? 'rgba(190,205,215,0.55)' : 'rgba(196,158,102,0.62)';
+    ctx.beginPath();
+    ctx.moveTo(px, py + 17 + hash(x, y, 5) * 5);
+    ctx.quadraticCurveTo(cx, py + 13, px + TILE, py + 18 + hash(x + 1, y, 5) * 5);
+    ctx.lineTo(px + TILE, py + TILE - 16);
+    ctx.quadraticCurveTo(cx, py + TILE - 12, px, py + TILE - 17);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(90,64,36,0.28)';
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.ellipse(px + 9 + hash(x, y, i + 11) * 50, py + 24 + hash(y, x, i + 13) * 20,
+        4.5, 2.2, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Scatter props so empty ground still feels inhabited.
+  if (t === '.' || t === 's' || t === 'a') {
+    const roll = hash(x, y, 101);
+    const propX = px + 13 + hash(x, y, 102) * 42;
+    const propY = py + 42 + hash(y, x, 103) * 16;
+    if (roll < 0.16) { // boulder
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.beginPath(); ctx.ellipse(propX, propY + 5, 12, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8d929c';
+      ctx.beginPath();
+      ctx.moveTo(propX - 11, propY + 5);
+      ctx.lineTo(propX - 6, propY - 7);
+      ctx.lineTo(propX + 4, propY - 10);
+      ctx.lineTo(propX + 12, propY + 4);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath();
+      ctx.moveTo(propX - 6, propY - 7);
+      ctx.lineTo(propX + 4, propY - 10);
+      ctx.lineTo(propX + 6, propY - 3);
+      ctx.lineTo(propX - 2, propY - 2);
+      ctx.closePath(); ctx.fill();
+    } else if (roll < 0.34 && t === '.') { // flowering bush
+      ctx.fillStyle = '#2c6e3e';
+      for (const [ox, oy, r] of [[-8, 2, 8], [0, -4, 10], [8, 2, 8]]) {
+        ctx.beginPath(); ctx.arc(propX + ox, propY + oy, r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#7fc46a';
+      for (const [ox, oy] of [[-6, -4], [3, -9], [8, -2]]) {
+        ctx.beginPath(); ctx.arc(propX + ox, propY + oy, 4.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#ffb7c9';
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(propX - 9 + hash(x, y, i + 110) * 18, propY - 9 + hash(y, x, i + 120) * 11, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (roll < 0.44) { // stump / dead snag
+      ctx.fillStyle = '#7a5a3c';
+      ctx.fillRect(propX - 6, propY - 8, 12, 13);
+      ctx.fillStyle = '#c9a876';
+      ctx.beginPath(); ctx.ellipse(propX, propY - 8, 6.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(90,64,36,0.6)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(propX, propY - 8, 3.4, 1.6, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
   if (t === 'r') {
     const depth = ctx.createLinearGradient(px, py, px + TILE, py);
     depth.addColorStop(0, 'rgba(255,255,255,0.20)');
@@ -128,15 +207,32 @@ function drawTerrainTile(ctx, game, x, y) {
   }
   if (t === 'l') {
     const glow = 0.5 + Math.sin(time * 3 + x * 1.7 + y) * 0.22;
-    ctx.fillStyle = `rgba(255,${150 + Math.round(glow * 60)},40,${0.55 + glow * 0.3})`;
+    const molten = ctx.createRadialGradient(cx, cy, 4, cx, cy, 46);
+    molten.addColorStop(0, `rgba(255,${190 + Math.round(glow * 40)},70,0.95)`);
+    molten.addColorStop(0.55, 'rgba(232,96,32,0.9)');
+    molten.addColorStop(1, 'rgba(140,40,16,0.55)');
+    ctx.fillStyle = molten;
+    tileRect(ctx, x, y);
+    // dark crust plates drifting on the melt, glowing cracks between them
+    ctx.fillStyle = 'rgba(52,26,18,0.88)';
+    for (let i = 0; i < 3; i++) {
+      const bx = px + 14 + hash(x, y, i + 130) * 40;
+      const by = py + 13 + hash(y, x, i + 140) * 42;
+      ctx.beginPath();
+      ctx.moveTo(bx - 13, by + 4);
+      ctx.lineTo(bx - 5, by - 7);
+      ctx.lineTo(bx + 8, by - 5);
+      ctx.lineTo(bx + 13, by + 5);
+      ctx.lineTo(bx, by + 9);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.strokeStyle = `rgba(255,220,130,${0.5 + glow * 0.4})`;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.ellipse(cx, cy, 24, 15, hash(x, y) * 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(60,20,8,0.55)';
-    ctx.beginPath();
-    ctx.ellipse(px + 16, py + 16, 11, 6, 0.5, 0, Math.PI * 2);
-    ctx.ellipse(px + TILE - 15, py + TILE - 14, 13, 7, -0.4, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(px + 6, py + 20 + hash(x, y, 150) * 24);
+    ctx.quadraticCurveTo(cx, py + 12 + hash(y, x, 151) * 40, px + TILE - 6, py + 24 + hash(x, y, 152) * 22);
+    ctx.stroke();
   }
   if (t === 'f') {
     ctx.fillStyle = 'rgba(24,58,34,0.35)';
@@ -248,11 +344,15 @@ function drawTerrainTile(ctx, game, x, y) {
 
 function overlayTile(ctx, x, y, fill, stroke) {
   ctx.fillStyle = fill;
-  ctx.fillRect(x * TILE + 2, y * TILE + 2, TILE - 4, TILE - 4);
+  ctx.beginPath();
+  ctx.roundRect(x * TILE + 3, y * TILE + 3, TILE - 6, TILE - 6, 9);
+  ctx.fill();
   if (stroke) {
     ctx.strokeStyle = stroke;
     ctx.lineWidth = 2;
-    ctx.strokeRect(x * TILE + 3, y * TILE + 3, TILE - 6, TILE - 6);
+    ctx.beginPath();
+    ctx.roundRect(x * TILE + 4, y * TILE + 4, TILE - 8, TILE - 8, 8);
+    ctx.stroke();
   }
 }
 
@@ -296,7 +396,7 @@ export function drawBoard(ctx, game) {
   }
 
   // Grid lines over terrain, under units.
-  ctx.strokeStyle = 'rgba(20,30,25,0.28)';
+  ctx.strokeStyle = 'rgba(20,30,25,0.17)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = 0; x <= COLS; x++) { ctx.moveTo(x * TILE + 0.5, 0); ctx.lineTo(x * TILE + 0.5, ROWS * TILE); }
@@ -318,6 +418,24 @@ export function drawBoard(ctx, game) {
     ctx.stroke();
     ctx.setLineDash([]);
   }
+
+  // Warm light from the top of the field, drifting embers, then vignette.
+  const light = ctx.createLinearGradient(0, 0, 0, ROWS * TILE);
+  light.addColorStop(0, 'rgba(255,236,190,0.13)');
+  light.addColorStop(0.55, 'rgba(255,236,190,0)');
+  light.addColorStop(1, 'rgba(10,16,40,0.14)');
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, COLS * TILE, ROWS * TILE);
+  ctx.fillStyle = 'rgba(255,190,90,0.55)';
+  for (let i = 0; i < 26; i++) {
+    const ex = ((hash(i, 7, 3) * COLS * TILE) + game.time * (7 + hash(i, 8, 4) * 9)) % (COLS * TILE);
+    const ey = (hash(i, 9, 5) * ROWS * TILE + Math.sin(game.time * 0.9 + i * 1.7) * 9 + ROWS * TILE) % (ROWS * TILE);
+    ctx.globalAlpha = 0.25 + hash(i, 10, 6) * 0.5;
+    ctx.beginPath();
+    ctx.arc(ex, ey, 1.3 + hash(i, 11, 7) * 1.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 
   // Vignette and a gilt frame so the board sits in the page like a painting.
   const vignette = ctx.createRadialGradient(
