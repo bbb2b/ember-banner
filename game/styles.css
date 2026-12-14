@@ -35,7 +35,7 @@ body {
   align-items: center;
   gap: 18px;
   padding: 6px 14px;
-  background: linear-gradient(180deg, #2a4068, #182642);
+  background: linear-gradient(180deg, #3a2a1c, #241a12);
   border-bottom: 2px solid var(--line);
 }
 #brand { display: flex; align-items: center; gap: 9px; min-width: 224px; }
@@ -69,12 +69,10 @@ body {
 .turn-chip.enemy { border-color: rgba(228, 87, 61, 0.8); background: radial-gradient(circle at 50% 28%, #6b3a55, #3c2438 72%); }
 .turn-chip.active { transform: translateY(-3px) scale(1.14); border-color: var(--gold); box-shadow: 0 0 0 2px rgba(232,182,76,.35), 0 6px 14px rgba(0,0,0,.4); z-index: 2; }
 .turn-chip.done { opacity: 0.38; filter: grayscale(0.7); }
-.turn-chip .chip-initial {
-  font-family: Georgia, serif; font-weight: 700; font-size: 19px; color: #fff;
-  text-shadow: 0 1px 3px rgba(0,0,0,.6); margin-bottom: 7px;
+.turn-chip .chip-face {
+  height: 31px; max-width: 35px; object-fit: contain; margin-bottom: 6px;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.55));
 }
-.turn-chip.hero .chip-initial { color: #bff3ec; }
-.turn-chip.enemy .chip-initial { color: #ffd2c4; }
 .turn-chip .chip-name {
   position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%);
   font-size: 8.5px; letter-spacing: 0.4px; color: #fff; text-shadow: 0 1px 2px #000;
@@ -140,17 +138,17 @@ body {
   flex: 1; min-width: 0;
   display: flex; flex-direction: column; gap: 10px;
   padding: 12px 14px;
-  background: linear-gradient(180deg, #1e3054, #121e34);
+  background: linear-gradient(180deg, #2e2118, #1d150f);
   border-left: 2px solid var(--line);
 }
 #side-panel section {
-  border: 1px solid rgba(255,255,255,0.09);
+  border: 1px solid rgba(232,182,76,0.30);
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.02));
+  background: linear-gradient(180deg, rgba(243,226,188,0.10), rgba(243,226,188,0.03));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 4px 14px rgba(0,0,0,.22);
   padding: 11px 13px;
 }
-#side-panel h3 { font-size: 11px; letter-spacing: 1.8px; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; }
+#side-panel h3 { font-family: Georgia, serif; font-size: 12.5px; letter-spacing: 1.8px; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; }
 #unit-card { display: flex; gap: 13px; align-items: stretch; }
 #unit-portrait {
   width: 74px; height: 86px; flex: 0 0 74px;
@@ -185,10 +183,10 @@ body {
 #action-buttons button {
   flex: 1; padding: 10px 4px; cursor: pointer;
   border-radius: 9px; border: 1px solid rgba(255,255,255,.16);
-  background: linear-gradient(180deg, #38548c, #2a3f68); color: var(--ink);
+  background: linear-gradient(180deg, #5a4230, #3d2c20); color: var(--ink);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 3px 8px rgba(0,0,0,.3); font: inherit; font-size: 13.5px; font-weight: 700;
 }
-#action-buttons button:hover:not(:disabled) { border-color: var(--gold); background: #33497a; }
+#action-buttons button:hover:not(:disabled) { border-color: var(--gold); background: #6b4e36; }
 #action-buttons button:disabled { opacity: 0.38; cursor: default; }
 #action-buttons button.armed { background: #5b3a7a; border-color: #c79bff; }
 kbd {
@@ -211,7 +209,7 @@ kbd {
   height: 52px; flex: 0 0 52px;
   display: flex; align-items: center; gap: 18px;
   padding: 6px 14px;
-  background: #0d1626; border-top: 2px solid var(--line);
+  background: #17100b; border-top: 2px solid var(--line);
 }
 #log { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.35; color: #d8d0b8; }
 #log b { color: var(--gold); }

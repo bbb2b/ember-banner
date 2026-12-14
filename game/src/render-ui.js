@@ -35,7 +35,7 @@ function updateTurnOrder(game) {
     const state = unit === game.active ? 'active' : unit.acted || !unit.alive ? 'done' : '';
     const hpPct = Math.max(0, Math.round((unit.hp / unit.maxHp) * 100));
     return `<li class="turn-chip ${unit.faction} ${state}" title="${unit.name} — ${cls.label}">
-      <span class="chip-hp"><i style="width:${hpPct}%"></i></span><span class="chip-initial">${unit.name.replace(/^The /, '')[0]}</span>
+      <span class="chip-hp"><i style="width:${hpPct}%"></i></span><img class="chip-face" src="assets/${unit.cls}.png" alt="">
       <span class="chip-name">${unit.name.split(' ').pop()}</span></li>`;
   }).join('');
 }

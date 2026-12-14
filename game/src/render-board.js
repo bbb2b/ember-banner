@@ -20,6 +20,19 @@ for (const name of ['grass', 'snow', 'ash', 'water']) {
   img.src = `assets/terrain-${name}.png`;
   terrainImages[name] = img;
 }
+const propImages = {};
+for (const name of ['pine', 'pine-snow', 'pine-ash', 'hill', 'fort', 'gate', 'ruin', 'bridge']) {
+  const img = new Image();
+  img.src = `assets/${name}.png`;
+  propImages[name] = img;
+}
+function drawProp(ctx, name, cx, bottomY, h) {
+  const img = propImages[name];
+  if (!img.complete || !img.naturalWidth) return false;
+  const w = img.naturalWidth * h / img.naturalHeight;
+  ctx.drawImage(img, cx - w / 2, bottomY - h, w, h);
+  return true;
+}
 function terrainImage(name) {
   const img = terrainImages[name];
   return img.complete && img.naturalWidth ? img : null;
@@ -259,6 +272,10 @@ function drawTerrainTile(ctx, game, x, y) {
     ctx.stroke();
   }
   if (t === 'f') {
+    const pine = chapter === 0 ? 'pine' : chapter === 1 ? 'pine-snow' : 'pine-ash';
+    if (drawProp(ctx, pine, cx - 13, py + TILE - 4, 66)) {
+      drawProp(ctx, pine, cx + 17, py + TILE - 2, 52);
+    } else {
     ctx.fillStyle = 'rgba(24,58,34,0.35)';
     ctx.beginPath();
     ctx.ellipse(cx, cy + 12, 27, 15, 0, 0, Math.PI * 2);
@@ -272,8 +289,12 @@ function drawTerrainTile(ctx, game, x, y) {
       ctx.arc(px + 12 + hash(x, y, i + 90) * 44, py + 10 + hash(y, x, i + 95) * 30, 2.1, 0, Math.PI * 2);
       ctx.fill();
     }
+    }
   }
   if (t === 'h') {
+    if (drawProp(ctx, 'hill', cx, py + TILE - 2, 54)) {
+      // painted hill drawn; skip the vector mound
+    } else {
     ctx.fillStyle = theme.hill;
     ctx.beginPath();
     ctx.moveTo(px + 7, py + TILE - 12);
@@ -297,8 +318,11 @@ function drawTerrainTile(ctx, game, x, y) {
     ctx.moveTo(px + 16, py + TILE - 20);
     ctx.quadraticCurveTo(cx, py + TILE - 30, px + TILE - 16, py + TILE - 20);
     ctx.stroke();
+    }
   }
-  if (t === 'b') { // planks over the continuous river
+  if (t === 'b' && drawProp(ctx, 'bridge', cx, py + TILE - 4, 62)) {
+    // painted deck over the continuous river
+  } else if (t === 'b') { // planks over the continuous river
     ctx.fillStyle = '#9a6b42';
     ctx.fillRect(px, py + 10, TILE, TILE - 20);
     ctx.strokeStyle = 'rgba(70,45,22,0.65)';
@@ -313,7 +337,15 @@ function drawTerrainTile(ctx, game, x, y) {
     ctx.fillRect(px, py + 6, TILE, 6);
     ctx.fillRect(px, py + TILE - 12, TILE, 6);
   }
-  if (t === 'F' || t === 'g') {
+  if (t === 'F' && drawProp(ctx, 'fort', cx, py + TILE - 2, 74)) {
+    // painted fort tower
+  } else if (t === 'g' && drawProp(ctx, 'gate', cx, py + TILE - 2, 78)) {
+    const pulse = 0.5 + Math.sin(time * 3.4) * 0.5;
+    ctx.fillStyle = `rgba(255,150,50,${0.10 + pulse * 0.12})`;
+    ctx.beginPath();
+    ctx.arc(cx, py + 38, 26 + pulse * 5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (t === 'F' || t === 'g') {
     ctx.fillStyle = t === 'g' ? '#5a4038' : '#8d929c';
     ctx.fillRect(px + 8, py + 16, TILE - 16, TILE - 24);
     ctx.fillStyle = t === 'g' ? '#6e4a3e' : '#a6acb6';
@@ -348,7 +380,9 @@ function drawTerrainTile(ctx, game, x, y) {
       ctx.stroke();
     }
   }
-  if (t === 'R') {
+  if (t === 'R' && drawProp(ctx, 'ruin', cx, py + TILE - 4, 54)) {
+    // painted ruined wall
+  } else if (t === 'R') {
     ctx.fillStyle = '#7c766c';
     ctx.fillRect(px + 5, py + 20, TILE - 10, 30);
     ctx.fillStyle = '#938c80';
